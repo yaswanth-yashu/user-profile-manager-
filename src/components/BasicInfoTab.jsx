@@ -38,34 +38,97 @@ const BasicInfoTab = () => {
     const newErrors = {};
     
     if (isEditing) {
+      // First name validation
       if (!formData.firstName.trim()) {
         newErrors.firstName = 'First name is required';
+      } else if (formData.firstName.trim().length < 2) {
+        newErrors.firstName = 'First name must be at least 2 characters';
+      } else if (formData.firstName.trim().length > 50) {
+        newErrors.firstName = 'First name must be less than 50 characters';
       }
       
+      // Last name validation
       if (!formData.lastName.trim()) {
         newErrors.lastName = 'Last name is required';
+      } else if (formData.lastName.trim().length < 2) {
+        newErrors.lastName = 'Last name must be at least 2 characters';
+      } else if (formData.lastName.trim().length > 50) {
+        newErrors.lastName = 'Last name must be less than 50 characters';
       }
       
+      // Email validation
       if (!formData.email.trim()) {
         newErrors.email = 'Email is required';
-      } else if (!/\S+@\S+\.\S+/.test(formData.email)) {
-        newErrors.email = 'Email is invalid';
+      } else if (formData.email.trim().length > 100) {
+        newErrors.email = 'Email must be less than 100 characters';
+      } else if (!/^\S+@\S+\.\S+$/.test(formData.email)) {
+        newErrors.email = 'Please enter a valid email address';
+      } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
+        newErrors.email = 'Please enter a valid email address';
       }
       
+      // Phone validation
       if (!formData.phone.trim()) {
         newErrors.phone = 'Phone number is required';
-      } else if (!/^\+?[1-9]\d{1,14}$/.test(formData.phone.replace(/\s/g, ''))) {
-        newErrors.phone = 'Phone number is invalid';
+      } else {
+        // Remove spaces and special characters except +
+        const cleanPhone = formData.phone.replace(/[^0-9+]/g, '');
+        
+        // Check if it starts with + and has valid format
+        if (cleanPhone.startsWith('+')) {
+          // International format: + followed by 1-15 digits
+          if (!/^\+\d{1,15}$/.test(cleanPhone)) {
+            newErrors.phone = 'Please enter a valid international phone number (e.g., +1234567890)';
+          }
+        } else {
+          // Local format: 1-15 digits
+          if (!/^\d{1,15}$/.test(cleanPhone)) {
+            newErrors.phone = 'Please enter a valid phone number (e.g., 1234567890)';
+          }
+        }
+        
+        // Additional length check
+        if (cleanPhone.length < 5) {
+          newErrors.phone = 'Phone number is too short';
+        } else if (cleanPhone.length > 15) {
+          newErrors.phone = 'Phone number is too long';
+        }
       }
       
-      if (formData.alternatePhone && !/^\+?[1-9]\d{1,14}$/.test(formData.alternatePhone.replace(/\s/g, ''))) {
-        newErrors.alternatePhone = 'Alternate phone number is invalid';
+      // Alternate phone validation
+      if (formData.alternatePhone) {
+        // Remove spaces and special characters except +
+        const cleanAltPhone = formData.alternatePhone.replace(/[^0-9+]/g, '');
+        
+        // Check if it starts with + and has valid format
+        if (cleanAltPhone.startsWith('+')) {
+          // International format: + followed by 1-15 digits
+          if (!/^\+\d{1,15}$/.test(cleanAltPhone)) {
+            newErrors.alternatePhone = 'Please enter a valid international phone number (e.g., +1234567890)';
+          }
+        } else {
+          // Local format: 1-15 digits
+          if (!/^\d{1,15}$/.test(cleanAltPhone)) {
+            newErrors.alternatePhone = 'Please enter a valid phone number (e.g., 1234567890)';
+          }
+        }
+        
+        // Additional length check
+        if (cleanAltPhone.length < 5) {
+          newErrors.alternatePhone = 'Phone number is too short';
+        } else if (cleanAltPhone.length > 15) {
+          newErrors.alternatePhone = 'Phone number is too long';
+        }
       }
       
+      // Address validation
       if (!formData.address.trim()) {
         newErrors.address = 'Address is required';
+      } else if (formData.address.trim().length > 200) {
+        newErrors.address = 'Address must be less than 200 characters';
       }
       
+      // Pincode validation
       if (!formData.pincode.trim()) {
         newErrors.pincode = 'Pincode is required';
       } else if (!/^\d{6}$/.test(formData.pincode)) {
@@ -121,7 +184,7 @@ const BasicInfoTab = () => {
         {!isEditing ? (
           <button
             onClick={handleEdit}
-            className="flex items-center px-4 py-2 rounded-md text-sm font-medium focus:outline-none focus:ring-2 focus:ring-offset-2 transition-colors bg-primary-600 text-white hover:bg-primary-700 focus:ring-primary-500"
+            className="flex items-center px-4 py-2 rounded-lg text-sm font-medium focus:outline-none focus:ring-2 focus:ring-offset-2 transition-colors bg-primary-600 text-white hover:bg-primary-700 focus:ring-primary-500 shadow-sm"
           >
             <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 mr-1" viewBox="0 0 20 20" fill="currentColor">
               <path d="M13.586 3.586a2 2 0 112.828 2.828l-.793.793-2.828-2.828.793-.793zM11.379 5.793L3 14.172V17h2.828l8.38-8.379-2.83-2.828z" />
@@ -133,14 +196,14 @@ const BasicInfoTab = () => {
             <button
               type="button"
               onClick={handleCancel}
-              className="px-4 py-2 rounded-md text-sm font-medium focus:outline-none focus:ring-2 focus:ring-offset-2 transition-colors bg-gray-200 text-gray-700 hover:bg-gray-300 focus:ring-gray-500"
+              className="px-4 py-2 rounded-lg text-sm font-medium focus:outline-none focus:ring-2 focus:ring-offset-2 transition-colors bg-gray-200 text-gray-700 hover:bg-gray-300 focus:ring-gray-500 shadow-sm"
             >
               Cancel
             </button>
             <button
               type="button"
               onClick={handleSave}
-              className="px-4 py-2 rounded-md text-sm font-medium focus:outline-none focus:ring-2 focus:ring-offset-2 transition-colors bg-primary-600 text-white hover:bg-primary-700 focus:ring-primary-500"
+              className="px-4 py-2 rounded-lg text-sm font-medium focus:outline-none focus:ring-2 focus:ring-offset-2 transition-colors bg-primary-600 text-white hover:bg-primary-700 focus:ring-primary-500 shadow-sm"
             >
               Save Changes
             </button>
@@ -159,7 +222,7 @@ const BasicInfoTab = () => {
               name="firstName"
               value={formData.firstName}
               onChange={handleChange}
-              className={`mt-1 block w-full px-3 py-2 border ${errors.firstName ? 'border-red-500' : 'border-gray-300'} rounded-md shadow-sm focus:outline-none focus:ring-primary-500 focus:border-primary-500 sm:text-sm`}
+              className={`mt-1 block w-full px-4 py-3 border ${errors.firstName ? 'border-red-500' : 'border-gray-300'} rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 sm:text-sm transition duration-200 hover:border-primary-300`}
             />
           ) : (
             <p className="text-gray-900">{formData.firstName || '-'}</p>
@@ -177,7 +240,7 @@ const BasicInfoTab = () => {
               name="lastName"
               value={formData.lastName}
               onChange={handleChange}
-              className={`mt-1 block w-full px-3 py-2 border ${errors.lastName ? 'border-red-500' : 'border-gray-300'} rounded-md shadow-sm focus:outline-none focus:ring-primary-500 focus:border-primary-500 sm:text-sm`}
+              className={`mt-1 block w-full px-4 py-3 border ${errors.lastName ? 'border-red-500' : 'border-gray-300'} rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 sm:text-sm transition duration-200 hover:border-primary-300`}
             />
           ) : (
             <p className="text-gray-900">{formData.lastName || '-'}</p>
@@ -195,7 +258,7 @@ const BasicInfoTab = () => {
               name="email"
               value={formData.email}
               onChange={handleChange}
-              className={`mt-1 block w-full px-3 py-2 border ${errors.email ? 'border-red-500' : 'border-gray-300'} rounded-md shadow-sm focus:outline-none focus:ring-primary-500 focus:border-primary-500 sm:text-sm`}
+              className={`mt-1 block w-full px-4 py-3 border ${errors.email ? 'border-red-500' : 'border-gray-300'} rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 sm:text-sm transition duration-200 hover:border-primary-300`}
             />
           ) : (
             <p className="text-gray-900">{formData.email || '-'}</p>
@@ -212,7 +275,7 @@ const BasicInfoTab = () => {
               name="yearOfBirth"
               value={formData.yearOfBirth}
               onChange={handleChange}
-              className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-primary-500 focus:border-primary-500 sm:text-sm"
+              className="mt-1 block w-full px-4 py-3 border border-gray-300 rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 sm:text-sm transition duration-200 hover:border-primary-300"
             >
               <option value="">Select Year</option>
               {years.map(year => (
@@ -233,7 +296,7 @@ const BasicInfoTab = () => {
               name="gender"
               value={formData.gender}
               onChange={handleChange}
-              className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-primary-500 focus:border-primary-500 sm:text-sm"
+              className="mt-1 block w-full px-4 py-3 border border-gray-300 rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 sm:text-sm transition duration-200 hover:border-primary-300"
             >
               <option value="">Select Gender</option>
               {genders.map(gender => (
@@ -263,7 +326,9 @@ const BasicInfoTab = () => {
                 name="phone"
                 value={formData.phone}
                 onChange={handleChange}
-                className={`mt-1 block flex-grow px-3 py-2 border ${errors.phone ? 'border-red-500' : 'border-gray-300'} rounded-md shadow-sm focus:outline-none focus:ring-primary-500 focus:border-primary-500 sm:text-sm`}
+                className={`mt-1 block flex-grow px-4 py-3 border ${errors.phone ? 'border-red-500' : 'border-gray-300'} rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 sm:text-sm transition duration-200 hover:border-primary-300`}
+                placeholder="Enter phone number (e.g., +1234567890)"
+                title="Enter phone number with country code for international numbers"
               />
             </div>
           ) : (
@@ -290,7 +355,9 @@ const BasicInfoTab = () => {
                 name="alternatePhone"
                 value={formData.alternatePhone}
                 onChange={handleChange}
-                className={`mt-1 block flex-grow px-3 py-2 border ${errors.alternatePhone ? 'border-red-500' : 'border-gray-300'} rounded-md shadow-sm focus:outline-none focus:ring-primary-500 focus:border-primary-500 sm:text-sm`}
+                className={`mt-1 block flex-grow px-4 py-3 border ${errors.alternatePhone ? 'border-red-500' : 'border-gray-300'} rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 sm:text-sm transition duration-200 hover:border-primary-300`}
+                placeholder="Enter phone number (e.g., +1234567890)"
+                title="Enter phone number with country code for international numbers"
               />
             </div>
           ) : (
@@ -309,7 +376,7 @@ const BasicInfoTab = () => {
               name="address"
               value={formData.address}
               onChange={handleChange}
-              className={`mt-1 block w-full px-3 py-2 border ${errors.address ? 'border-red-500' : 'border-gray-300'} rounded-md shadow-sm focus:outline-none focus:ring-primary-500 focus:border-primary-500 sm:text-sm`}
+              className={`mt-1 block w-full px-4 py-3 border ${errors.address ? 'border-red-500' : 'border-gray-300'} rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 sm:text-sm transition duration-200 hover:border-primary-300`}
             />
           ) : (
             <p className="text-gray-900">{formData.address || '-'}</p>
@@ -327,7 +394,7 @@ const BasicInfoTab = () => {
               name="pincode"
               value={formData.pincode}
               onChange={handleChange}
-              className={`mt-1 block w-full px-3 py-2 border ${errors.pincode ? 'border-red-500' : 'border-gray-300'} rounded-md shadow-sm focus:outline-none focus:ring-primary-500 focus:border-primary-500 sm:text-sm`}
+              className={`mt-1 block w-full px-4 py-3 border ${errors.pincode ? 'border-red-500' : 'border-gray-300'} rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 sm:text-sm transition duration-200 hover:border-primary-300`}
             />
           ) : (
             <p className="text-gray-900">{formData.pincode || '-'}</p>
@@ -344,7 +411,7 @@ const BasicInfoTab = () => {
               name="domicileState"
               value={formData.domicileState}
               onChange={handleChange}
-              className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-primary-500 focus:border-primary-500 sm:text-sm"
+              className="mt-1 block w-full px-4 py-3 border border-gray-300 rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 sm:text-sm transition duration-200 hover:border-primary-300"
             >
               <option value="">Select State</option>
               {states.map(state => (
@@ -365,7 +432,7 @@ const BasicInfoTab = () => {
               name="domicileCountry"
               value={formData.domicileCountry}
               onChange={handleChange}
-              className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-primary-500 focus:border-primary-500 sm:text-sm"
+              className="mt-1 block w-full px-4 py-3 border border-gray-300 rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 sm:text-sm transition duration-200 hover:border-primary-300"
             >
               <option value="">Select Country</option>
               {countries.map(country => (

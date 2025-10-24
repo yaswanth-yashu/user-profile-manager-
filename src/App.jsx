@@ -3,6 +3,7 @@ import UsersList from './components/UsersList';
 import AddUserModal from './components/AddUserModal';
 import UserProfile from './components/UserProfile';
 import { getAllUsers, addUser, deleteUser } from './services/userService';
+import { useNotification } from './contexts/NotificationContext';
 
 function App() {
   const [users, setUsers] = useState([]);
@@ -10,6 +11,7 @@ function App() {
   const [selectedUser, setSelectedUser] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const { showSuccess, showError } = useNotification();
 
   useEffect(() => {
     loadUsers();
@@ -24,6 +26,7 @@ function App() {
     } catch (error) {
       console.error('Error loading users:', error);
       setError('Failed to load users. Please try again later.');
+      showError('Failed to load users. Please try again later.', 'Error');
     } finally {
       setLoading(false);
     }
@@ -34,9 +37,10 @@ function App() {
       await addUser(userData);
       await loadUsers();
       setShowAddModal(false);
+      showSuccess('User added successfully!', 'Success');
     } catch (error) {
       console.error('Error adding user:', error);
-      alert('Failed to add user. Please try again.');
+      showError('Failed to add user. Please try again.', 'Error');
     }
   };
 
@@ -44,9 +48,10 @@ function App() {
     try {
       await deleteUser(userId);
       await loadUsers();
+      showSuccess('User deleted successfully!', 'Success');
     } catch (error) {
       console.error('Error deleting user:', error);
-      alert('Failed to delete user. Please try again.');
+      showError('Failed to delete user. Please try again.', 'Error');
     }
   };
 
@@ -82,7 +87,7 @@ function App() {
           <p className="text-gray-600 mb-4">{error}</p>
           <button 
             onClick={loadUsers}
-            className="px-4 py-2 rounded-md text-sm font-medium focus:outline-none focus:ring-2 focus:ring-offset-2 transition-colors bg-primary-600 text-white hover:bg-primary-700 focus:ring-primary-500"
+            className="px-4 py-2 rounded-lg text-sm font-medium focus:outline-none focus:ring-2 focus:ring-offset-2 transition-colors bg-primary-600 text-white hover:bg-primary-700 focus:ring-primary-500 shadow-sm"
           >
             Try Again
           </button>
@@ -94,7 +99,7 @@ function App() {
   return (
     <div className="min-h-screen bg-gray-50">
       {selectedUser ? (
-        <UserProfile user={selectedUser} onBack={handleBackToList} />
+        <UserProfile user={selectedUser} onBack={handleBackToList} onDeleteUser={handleDeleteUser} />
       ) : (
         <>
           <UsersList 

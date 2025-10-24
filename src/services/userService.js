@@ -26,7 +26,8 @@ export const addUser = async (userData) => {
       id: userData.id || Date.now(),
       name: userData.name,
       email: userData.email,
-      contact: userData.contact
+      contact: userData.contact,
+      profileImage: userData.profileImage || null
     };
     
     users.push(newUser);

@@ -76,8 +76,12 @@ const ExperienceTab = () => {
     });
     
     // Validate LinkedIn URL if provided
-    if (linkedinUrl && !/^https?:\/\/(www\.)?linkedin\.com\/.+/.test(linkedinUrl)) {
-      newErrors.linkedin = 'Please enter a valid LinkedIn URL';
+    if (linkedinUrl && linkedinUrl.trim() !== '') {
+      if (linkedinUrl.trim().length > 200) {
+        newErrors.linkedin = 'LinkedIn URL must be less than 200 characters';
+      } else if (!/^https?:\/\/(www\.)?linkedin\.com\/.+/.test(linkedinUrl)) {
+        newErrors.linkedin = 'Please enter a valid LinkedIn URL';
+      }
     }
     
     setErrors(newErrors);
@@ -141,7 +145,7 @@ const ExperienceTab = () => {
           <h2 className="text-lg font-medium text-gray-900">Work Experience</h2>
           <button
             onClick={addExperience}
-            className="flex items-center px-4 py-2 rounded-md text-sm font-medium focus:outline-none focus:ring-2 focus:ring-offset-2 transition-colors bg-primary-600 text-white hover:bg-primary-700 focus:ring-primary-500"
+            className="flex items-center px-4 py-2 rounded-lg text-sm font-medium focus:outline-none focus:ring-2 focus:ring-offset-2 transition-colors bg-primary-600 text-white hover:bg-primary-700 focus:ring-primary-500 shadow-sm"
           >
             <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 mr-1" viewBox="0 0 20 20" fill="currentColor">
               <path fillRule="evenodd" d="M10 5a1 1 0 011 1v3h3a1 1 0 110 2h-3v3a1 1 0 11-2 0v-3H6a1 1 0 110-2h3V6a1 1 0 011-1z" clipRule="evenodd" />
@@ -174,7 +178,7 @@ const ExperienceTab = () => {
                 <select
                   value={exp.domain}
                   onChange={(e) => updateExperience(exp.id, 'domain', e.target.value)}
-                  className={`mt-1 block w-full px-3 py-2 border ${errors[`experience-${exp.id}-domain`] ? 'border-red-500' : 'border-gray-300'} rounded-md shadow-sm focus:outline-none focus:ring-primary-500 focus:border-primary-500 sm:text-sm`}
+                  className={`mt-1 block w-full px-4 py-3 border ${errors[`experience-${exp.id}-domain`] ? 'border-red-500' : 'border-gray-300'} rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 sm:text-sm transition duration-200 hover:border-primary-300`}
                 >
                   <option value="">Select Domain</option>
                   {domains.map(domain => (
@@ -191,7 +195,7 @@ const ExperienceTab = () => {
                 <select
                   value={exp.subdomain}
                   onChange={(e) => updateExperience(exp.id, 'subdomain', e.target.value)}
-                  className={`mt-1 block w-full px-3 py-2 border ${errors[`experience-${exp.id}-subdomain`] ? 'border-red-500' : 'border-gray-300'} rounded-md shadow-sm focus:outline-none focus:ring-primary-500 focus:border-primary-500 sm:text-sm`}
+                  className={`mt-1 block w-full px-4 py-3 border ${errors[`experience-${exp.id}-subdomain`] ? 'border-red-500' : 'border-gray-300'} rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 sm:text-sm transition duration-200 hover:border-primary-300`}
                 >
                   <option value="">Select Sub-domain</option>
                   {subdomains.map(subdomain => (
@@ -208,7 +212,7 @@ const ExperienceTab = () => {
                 <select
                   value={exp.experience}
                   onChange={(e) => updateExperience(exp.id, 'experience', e.target.value)}
-                  className={`mt-1 block w-full px-3 py-2 border ${errors[`experience-${exp.id}-experience`] ? 'border-red-500' : 'border-gray-300'} rounded-md shadow-sm focus:outline-none focus:ring-primary-500 focus:border-primary-500 sm:text-sm`}
+                  className={`mt-1 block w-full px-4 py-3 border ${errors[`experience-${exp.id}-experience`] ? 'border-red-500' : 'border-gray-300'} rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 sm:text-sm transition duration-200 hover:border-primary-300`}
                 >
                   <option value="">Select Experience Level</option>
                   {experienceLevels.map(level => (
@@ -234,7 +238,7 @@ const ExperienceTab = () => {
             type="url"
             value={linkedinUrl}
             onChange={(e) => setLinkedinUrl(e.target.value)}
-            className={`mt-1 block w-full px-3 py-2 border ${errors.linkedin ? 'border-red-500' : 'border-gray-300'} rounded-md shadow-sm focus:outline-none focus:ring-primary-500 focus:border-primary-500 sm:text-sm`}
+            className={`mt-1 block w-full px-4 py-3 border ${errors.linkedin ? 'border-red-500' : 'border-gray-300'} rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 sm:text-sm transition duration-200 hover:border-primary-300`}
             placeholder="https://linkedin.com/in/yourprofile"
           />
           {errors.linkedin && <p className="mt-1 text-sm text-red-600">{errors.linkedin}</p>}
@@ -245,7 +249,7 @@ const ExperienceTab = () => {
             Resume (PDF, max 5MB)
           </label>
           <div className="flex flex-col sm:flex-row items-start sm:items-center space-y-4 sm:space-y-0 sm:space-x-4">
-            <label className="px-4 py-2 rounded-md text-sm font-medium focus:outline-none focus:ring-2 focus:ring-offset-2 transition-colors bg-gray-200 text-gray-700 hover:bg-gray-300 focus:ring-gray-500 cursor-pointer">
+            <label className="px-4 py-2 rounded-lg text-sm font-medium focus:outline-none focus:ring-2 focus:ring-offset-2 transition-colors bg-gray-200 text-gray-700 hover:bg-gray-300 focus:ring-gray-500 cursor-pointer shadow-sm">
               Upload Resume
               <input
                 type="file"
@@ -258,7 +262,7 @@ const ExperienceTab = () => {
             {(resumeFile || resumeUrl) && (
               <button
                 onClick={viewResume}
-                className="flex items-center px-4 py-2 rounded-md text-sm font-medium focus:outline-none focus:ring-2 focus:ring-offset-2 transition-colors bg-primary-600 text-white hover:bg-primary-700 focus:ring-primary-500"
+                className="flex items-center px-4 py-2 rounded-lg text-sm font-medium focus:outline-none focus:ring-2 focus:ring-offset-2 transition-colors bg-primary-600 text-white hover:bg-primary-700 focus:ring-primary-500 shadow-sm"
               >
                 <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 mr-1" viewBox="0 0 20 20" fill="currentColor">
                   <path fillRule="evenodd" d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.293-7.707a1 1 0 011.414 0L9 10.586V3a1 1 0 112 0v7.586l1.293-1.293a1 1 0 111.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z" clipRule="evenodd" />
@@ -280,7 +284,7 @@ const ExperienceTab = () => {
       <div className="flex justify-end">
         <button 
           onClick={handleSave}
-          className="px-4 py-2 rounded-md text-sm font-medium focus:outline-none focus:ring-2 focus:ring-offset-2 transition-colors bg-primary-600 text-white hover:bg-primary-700 focus:ring-primary-500"
+          className="px-4 py-2 rounded-lg text-sm font-medium focus:outline-none focus:ring-2 focus:ring-offset-2 transition-colors bg-primary-600 text-white hover:bg-primary-700 focus:ring-primary-500 shadow-sm"
         >
           Save Changes
         </button>
